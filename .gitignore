@@ -1,0 +1,8 @@
+.target/
+.idea/
+*.iml
+.DS_Store
+docker-compose.yml
+init.sql
+metabase-data/
+.env

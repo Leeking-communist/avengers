@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    container_name: bubbletea-api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bubbletea
+      OWNER_USERNAME: ${OWNER_USERNAME:-owner}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-owner123}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db

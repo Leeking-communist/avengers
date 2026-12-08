@@ -1,0 +1,32 @@
+### 1 · list drinks (cheapest first) · 200
+GET http://localhost:8080/api/drinks
+
+### 2 · single drink · 200
+GET http://localhost:8080/api/drinks/D03
+
+### 3 · missing drink · 404 UNKNOWN_DRINK
+GET http://localhost:8080/api/drinks/D99
+
+### 4 · list toppings · 200
+GET http://localhost:8080/api/toppings
+
+### 5 · create student customer · 201
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{"name": "Li Wei", "type": "STUDENT"}
+
+### 6 · empty name rejected · 400 INVALID_DATA
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{"name": "", "type": "STUDENT"}
+
+### 7 · list customers · 200
+GET http://localhost:8080/api/customers
+
+### 8 · update customer · 200
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{"name": "Li Wei", "type": "STUDENT"}

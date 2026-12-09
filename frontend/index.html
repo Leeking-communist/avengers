@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Averngers Tea Bar</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    :root { --bg: #f6f2eb; --card: #ffffff; --ink: #2a211c; --accent: #5c3d2e; --line: #e2d9ce; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 0 auto; padding: 18px; background: var(--bg); color: var(--ink); }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
+    nav button, .btn { padding: 6px 12px; margin-right: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; border-radius: 6px; }
+    nav button.active, .btn.main { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    input, select { padding: 6px 8px; border: 1px solid #cbbda9; border-radius: 4px; }
+    .err { color: #a61c1c; font-weight: 600; margin: 8px 0; }
+    .note { color: #225c2b; font-weight: 600; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #efe9e0; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <strong>Averngers Tea Bar</strong>
+      <nav style="margin-top:8px;">
+        <button v-for="v in views" :key="v" :class="{active: view === v}" @click="openView(v)">{{ t(v) }}</button>
+      </nav>
+    </div>
+    <button class="btn" @click="lang = lang === 'en' ? 'zh' : 'en'">{{ lang === 'en' ? '中文' : 'English' }}</button>
+  </header>
+
+  <div v-if="err" class="err">{{ err }}</div>
+  <div v-if="note" class="note">{{ note }}</div>
+</div>
+
+<script>
+const BASE = window.location.port === '5500' ? 'http://localhost:8080/api' : '/api';
+const DICT = {
+  en: { menu:'Menu', customers:'Customers', counter:'Counter', orders:'Orders', report:'Report', name:'Name', kind:'Kind', type:'Type', actions:'Actions', add:'Add', history:'History', ai:'AI Hint', delete:'Delete', newOrder:'New Order', addCup:'Add Cup', pay:'Pay', cancel:'Cancel', login:'Owner Login', paidOrders:'Paid Orders', revenue:'Revenue' },
+  zh: { menu:'菜单', customers:'顾客', counter:'点单台', orders:'订单', report:'营业报表', name:'姓名', kind:'分类', type:'类型', actions:'操作', add:'添加', history:'历史订单', ai:'AI 推荐', delete:'删除', newOrder:'开新单', addCup:'加一杯', pay:'结账', cancel:'取消', login:'店主登录', paidOrders:'已支付订单', revenue:'总营收' }
+};
+
+Vue.createApp({
+  data() {
+    return {
+      lang: 'en', view: 'menu', views: ['menu','customers','counter','orders','report'],
+      drinks: [], toppings: [], customers: [], orders: [], history: [], hint: null,
+      draftCust: { name: '', type: 'STUDENT' }, pickedCustomerId: null, activeOrder: null,
+      cupDraft: { drinkId: 'D01', size: 'M', ice: 'NORMAL', toppings: [] },
+      filterStatus: '', ownerName: 'owner', ownerPass: 'owner123', summary: null,
+      err: '', note: ''
+    };
+  },
+  mounted() {},
+  methods: {
+    t(k) { return DICT[this.lang][k] || k; },
+    yuan(fen) { return (fen / 100).toFixed(2) + ' CNY'; }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

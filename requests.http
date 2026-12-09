@@ -48,3 +48,15 @@ POST http://localhost:8080/api/orders/1/cups
 Content-Type: application/json
 
 {"drinkId": "D01", "size": "L", "ice": "LESS", "toppings": ["PEARL", "PUDDING"]}
+
+### 12 · hot fruit tea rejected · 400 ICE_NOT_ALLOWED
+POST http://localhost:8080/api/orders/1/cups
+Content-Type: application/json
+
+{"drinkId": "D03", "size": "M", "ice": "HOT", "toppings": []}
+
+### 13 · duplicate topping rejected · 400 DUPLICATE_TOPPING
+POST http://localhost:8080/api/orders/1/cups
+Content-Type: application/json
+
+{"drinkId": "D01", "size": "M", "ice": "NORMAL", "toppings": ["PEARL", "PEARL"]}

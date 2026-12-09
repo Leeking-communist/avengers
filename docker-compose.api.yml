@@ -11,3 +11,14 @@ services:
       - "8080:8080"
     depends_on:
       - db
+
+  frontend:
+    image: nginx:alpine
+    container_name: bubbletea-frontend
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8088:80"
+    depends_on:
+      - api

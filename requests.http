@@ -60,3 +60,12 @@ POST http://localhost:8080/api/orders/1/cups
 Content-Type: application/json
 
 {"drinkId": "D01", "size": "M", "ice": "NORMAL", "toppings": ["PEARL", "PEARL"]}
+
+### 14 · pay order (STUDENT 10% off) · 200 PAID
+POST http://localhost:8080/api/orders/1/pay
+
+### 15 · pay again rejected · 400 INVALID_STATE
+POST http://localhost:8080/api/orders/1/pay
+
+### 16 · delete customer with orders rejected · 400 CUSTOMER_HAS_ORDERS
+DELETE http://localhost:8080/api/customers/1

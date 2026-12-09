@@ -30,3 +30,21 @@ PUT http://localhost:8080/api/customers/1
 Content-Type: application/json
 
 {"name": "Li Wei", "type": "STUDENT"}
+
+### 9 · open order · 201
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{"customerId": 1}
+
+### 10 · unknown customer in body · 400 UNKNOWN_CUSTOMER
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{"customerId": 99}
+
+### 11 · add cup · 201
+POST http://localhost:8080/api/orders/1/cups
+Content-Type: application/json
+
+{"drinkId": "D01", "size": "L", "ice": "LESS", "toppings": ["PEARL", "PUDDING"]}

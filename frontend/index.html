@@ -34,6 +34,46 @@
 
   <div v-if="err" class="err">{{ err }}</div>
   <div v-if="note" class="note">{{ note }}</div>
+
+  <section v-if="view === 'menu'" class="box">
+    <h3>{{ t('menu') }}</h3>
+    <table>
+      <tr><th>ID</th><th>{{ t('name') }}</th><th>{{ t('kind') }}</th><th>M</th><th>L</th></tr>
+      <tr v-for="d in drinks" :key="d.id">
+        <td>{{ d.id }}</td><td>{{ d.name }}</td><td>{{ d.kind }}</td>
+        <td>{{ yuan(d.priceMFen) }}</td><td>{{ yuan(d.priceLFen) }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <section v-if="view === 'customers'" class="box">
+    <h3>{{ t('customers') }}</h3>
+    <div class="line">
+      <input v-model="draftCust.name" :placeholder="t('name')" />
+      <select v-model="draftCust.type"><option value="STUDENT">STUDENT</option><option value="REGULAR">REGULAR</option></select>
+      <button class="btn main" @click="saveCustomer">{{ t('add') }}</button>
+    </div>
+    <table>
+      <tr><th>ID</th><th>{{ t('name') }}</th><th>{{ t('type') }}</th><th>{{ t('actions') }}</th></tr>
+      <tr v-for="c in customers" :key="c.id">
+        <td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.type }}</td>
+        <td>
+          <button class="btn" @click="showHistory(c.id)">{{ t('history') }}</button>
+          <button class="btn" @click="askAi(c.id)">{{ t('ai') }}</button>
+          <button class="btn" @click="dropCustomer(c.id)">{{ t('delete') }}</button>
+        </td>
+      </tr>
+    </table>
+    <div v-if="hint" class="box" style="margin-top:10px;">
+      <strong>{{ t('ai') }} (#{{ hint.customerId }}):</strong> {{ hint.suggestion }}
+    </div>
+    <div v-if="history.length" class="box" style="margin-top:10px;">
+      <strong>{{ t('history') }}</strong>
+      <div v-for="o in history" :key="o.id">
+        #{{ o.id }} · {{ o.status }} · {{ yuan(o.totalFen) }} ({{ o.promotion }}) · {{ o.createdAt }}
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -54,10 +94,39 @@ Vue.createApp({
       err: '', note: ''
     };
   },
-  mounted() {},
+  mounted() { this.fetchMenu(); this.fetchCustomers(); },
   methods: {
     t(k) { return DICT[this.lang][k] || k; },
-    yuan(fen) { return (fen / 100).toFixed(2) + ' CNY'; }
+    yuan(fen) { return (fen / 100).toFixed(2) + ' CNY'; },
+    async callApi(path, opts = {}) {
+      this.err = ''; this.note = '';
+      const res = await fetch(BASE + path, opts);
+      if (res.status === 204) return null;
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        this.err = (body.error || ('HTTP_' + res.status)) + ': ' + (body.message || 'Request failed');
+        throw new Error(this.err);
+      }
+      return body;
+    },
+    async fetchMenu() {
+      this.drinks = await this.callApi('/drinks');
+      this.toppings = await this.callApi('/toppings');
+    },
+    async fetchCustomers() {
+      this.customers = await this.callApi('/customers');
+      if (this.customers.length && !this.pickedCustomerId) this.pickedCustomerId = this.customers[0].id;
+    },
+    async saveCustomer() {
+      await this.callApi('/customers', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(this.draftCust) });
+      this.draftCust.name = ''; this.note = 'Customer added'; this.fetchCustomers();
+    },
+    async dropCustomer(id) {
+      await this.callApi('/customers/' + id, { method: 'DELETE' });
+      this.note = 'Customer deleted'; this.fetchCustomers();
+    },
+    async showHistory(id) { this.history = await this.callApi('/customers/' + id + '/orders'); },
+    async askAi(id) { this.hint = await this.callApi('/customers/' + id + '/suggestion'); }
   }
 }).mount('#app');
 </script>

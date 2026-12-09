@@ -123,6 +123,19 @@
       </div>
     </div>
   </section>
+
+  <section v-if="view === 'report'" class="box">
+    <h3>{{ t('report') }}</h3>
+    <div class="line">
+      <input v-model="ownerName" placeholder="owner" />
+      <input v-model="ownerPass" type="password" placeholder="password" />
+      <button class="btn main" @click="fetchReport">{{ t('login') }}</button>
+    </div>
+    <div v-if="summary">
+      <p>{{ t('paidOrders') }}: <strong>{{ summary.paidOrders }}</strong></p>
+      <p>{{ t('revenue') }}: <strong>{{ yuan(summary.revenueFen) }}</strong></p>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -203,6 +216,10 @@ Vue.createApp({
     async fetchOrders() {
       const q = this.filterStatus ? ('?status=' + this.filterStatus) : '';
       this.orders = await this.callApi('/orders' + q);
+    },
+    async fetchReport() {
+      const auth = btoa(this.ownerName + ':' + this.ownerPass);
+      this.summary = await this.callApi('/report', { headers: { Authorization: 'Basic ' + auth } });
     }
   }
 }).mount('#app');

@@ -74,6 +74,55 @@
       </div>
     </div>
   </section>
+
+  <section v-if="view === 'counter'" class="box">
+    <h3>{{ t('counter') }}</h3>
+    <div class="line">
+      <select v-model="pickedCustomerId">
+        <option v-for="c in customers" :key="c.id" :value="c.id">#{{ c.id }} {{ c.name }} ({{ c.type }})</option>
+      </select>
+      <button class="btn main" @click="startOrder">{{ t('newOrder') }}</button>
+    </div>
+    <div v-if="activeOrder">
+      <p>Order #{{ activeOrder.id }} ({{ activeOrder.status }})</p>
+      <div class="line">
+        <select v-model="cupDraft.drinkId">
+          <option v-for="d in drinks" :key="d.id" :value="d.id">{{ d.id }} {{ d.name }}</option>
+        </select>
+        <select v-model="cupDraft.size"><option>M</option><option>L</option></select>
+        <select v-model="cupDraft.ice"><option>NORMAL</option><option>LESS</option><option>NONE</option><option>HOT</option></select>
+      </div>
+      <div class="line">
+        <label v-for="tp in toppings" :key="tp.code">
+          <input type="checkbox" :value="tp.code" v-model="cupDraft.toppings" /> {{ tp.code }} (+{{ (tp.priceFen/100).toFixed(0) }})
+        </label>
+        <button class="btn" @click="appendCup">{{ t('addCup') }}</button>
+      </div>
+      <div class="line">
+        <button class="btn main" @click="pay(activeOrder.id)">{{ t('pay') }}</button>
+        <button class="btn" @click="cancel(activeOrder.id)">{{ t('cancel') }}</button>
+      </div>
+      <div v-for="cup in activeOrder.cups" :key="cup.id">
+        {{ cup.drinkName }} ({{ cup.size }}, {{ cup.ice }}) [{{ cup.toppings.join(', ') }}] - {{ yuan(cup.priceFen) }}
+      </div>
+    </div>
+  </section>
+
+  <section v-if="view === 'orders'" class="box">
+    <h3>{{ t('orders') }}</h3>
+    <div class="line">
+      <select v-model="filterStatus" @change="fetchOrders">
+        <option value="">ALL</option><option value="NEW">NEW</option><option value="PAID">PAID</option><option value="CANCELLED">CANCELLED</option>
+      </select>
+    </div>
+    <div v-for="o in orders" :key="o.id" class="box">
+      <div><strong>#{{ o.id }}</strong> · Customer {{ o.customerId }} · {{ o.status }} · {{ yuan(o.totalFen) }} ({{ o.promotion }})</div>
+      <div v-if="o.status === 'NEW'" style="margin-top:6px;">
+        <button class="btn main" @click="pay(o.id)">{{ t('pay') }}</button>
+        <button class="btn" @click="cancel(o.id)">{{ t('cancel') }}</button>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -126,7 +175,35 @@ Vue.createApp({
       this.note = 'Customer deleted'; this.fetchCustomers();
     },
     async showHistory(id) { this.history = await this.callApi('/customers/' + id + '/orders'); },
-    async askAi(id) { this.hint = await this.callApi('/customers/' + id + '/suggestion'); }
+    async askAi(id) { this.hint = await this.callApi('/customers/' + id + '/suggestion'); },
+    openView(v) {
+      this.view = v; this.err = ''; this.note = '';
+      if (v === 'menu') this.fetchMenu();
+      if (v === 'customers' || v === 'counter') this.fetchCustomers();
+      if (v === 'orders') this.fetchOrders();
+    },
+    async startOrder() {
+      this.activeOrder = await this.callApi('/orders', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ customerId: this.pickedCustomerId }) });
+    },
+    async appendCup() {
+      await this.callApi('/orders/' + this.activeOrder.id + '/cups', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(this.cupDraft) });
+      this.activeOrder = await this.callApi('/orders/' + this.activeOrder.id);
+      this.cupDraft.toppings = [];
+    },
+    async pay(id) {
+      const done = await this.callApi('/orders/' + id + '/pay', { method: 'POST' });
+      if (this.activeOrder && this.activeOrder.id === id) this.activeOrder = done;
+      this.note = 'Paid (' + done.promotion + ')'; this.fetchOrders();
+    },
+    async cancel(id) {
+      const done = await this.callApi('/orders/' + id + '/cancel', { method: 'POST' });
+      if (this.activeOrder && this.activeOrder.id === id) this.activeOrder = done;
+      this.note = 'Cancelled'; this.fetchOrders();
+    },
+    async fetchOrders() {
+      const q = this.filterStatus ? ('?status=' + this.filterStatus) : '';
+      this.orders = await this.callApi('/orders' + q);
+    }
   }
 }).mount('#app');
 </script>

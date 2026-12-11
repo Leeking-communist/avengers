@@ -75,3 +75,10 @@ GET http://localhost:8080/api/customers/1/orders
 
 ### 18 · AI drink suggestion · 200
 GET http://localhost:8080/api/customers/1/suggestion
+
+### 19 · report without owner login · 401
+GET http://localhost:8080/api/report
+
+### 20 · report as owner · 200
+GET http://localhost:8080/api/report
+Authorization: Basic owner owner123

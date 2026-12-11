@@ -6,3 +6,5 @@ docker-compose.yml
 init.sql
 metabase-data/
 .env
+
+target/

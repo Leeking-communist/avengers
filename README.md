@@ -20,3 +20,4 @@ Copy `final-exam/docker-compose.yml` and `final-exam/init.sql` from the course r
 ```bash
 export DEEPSEEK_API_KEY="optional_key_here"
 docker compose -f docker-compose.yml -f docker-compose.api.yml up -d --build
+- Backend tests and REST Client scenario verified.

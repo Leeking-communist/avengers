@@ -69,3 +69,9 @@ POST http://localhost:8080/api/orders/1/pay
 
 ### 16 · delete customer with orders rejected · 400 CUSTOMER_HAS_ORDERS
 DELETE http://localhost:8080/api/customers/1
+
+### 17 · customer order history · 200
+GET http://localhost:8080/api/customers/1/orders
+
+### 18 · AI drink suggestion · 200
+GET http://localhost:8080/api/customers/1/suggestion

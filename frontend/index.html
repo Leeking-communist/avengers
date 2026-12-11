@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Averngers Bubble Tea Shop</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    :root { --bg: #f6f2eb; --card: #ffffff; --ink: #2a211c; --accent: #5c3d2e; --line: #e2d9ce; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 0 auto; padding: 18px; background: var(--bg); color: var(--ink); }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
+    nav button, .btn { padding: 6px 12px; margin-right: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; border-radius: 6px; }
+    nav button.active, .btn.main { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    input, select { padding: 6px 8px; border: 1px solid #cbbda9; border-radius: 4px; }
+    .err { color: #a61c1c; font-weight: 600; margin: 8px 0; }
+    .note { color: #225c2b; font-weight: 600; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #efe9e0; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <strong>Averngers Tea Bar</strong>
+      <nav style="margin-top:8px;">
+        <button v-for="v in views" :key="v" :class="{active: view === v}" @click="openView(v)">{{ t(v) }}</button>
+      </nav>
+    </div>
+    <button class="btn" @click="lang = lang === 'en' ? 'zh' : 'en'">{{ lang === 'en' ? '中文' : 'English' }}</button>
+  </header>
+
+  <div v-if="err" class="err">{{ err }}</div>
+  <div v-if="note" class="note">{{ note }}</div>
+
+  <section v-if="view === 'menu'" class="box">
+    <h3>{{ t('menu') }}</h3>
+    <table>
+      <tr><th>ID</th><th>{{ t('name') }}</th><th>{{ t('kind') }}</th><th>M</th><th>L</th></tr>
+      <tr v-for="d in drinks" :key="d.id">
+        <td>{{ d.id }}</td><td>{{ d.name }}</td><td>{{ d.kind }}</td>
+        <td>{{ yuan(d.priceMFen) }}</td><td>{{ yuan(d.priceLFen) }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <section v-if="view === 'customers'" class="box">
+    <h3>{{ t('customers') }}</h3>
+    <div class="line">
+      <input v-model="draftCust.name" :placeholder="t('name')" />
+      <select v-model="draftCust.type"><option value="STUDENT">STUDENT</option><option value="REGULAR">REGULAR</option></select>
+      <button class="btn main" @click="saveCustomer">{{ t('add') }}</button>
+    </div>
+    <table>
+      <tr><th>ID</th><th>{{ t('name') }}</th><th>{{ t('type') }}</th><th>{{ t('actions') }}</th></tr>
+      <tr v-for="c in customers" :key="c.id">
+        <td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.type }}</td>
+        <td>
+          <button class="btn" @click="showHistory(c.id)">{{ t('history') }}</button>
+          <button class="btn" @click="askAi(c.id)">{{ t('ai') }}</button>
+          <button class="btn" @click="dropCustomer(c.id)">{{ t('delete') }}</button>
+        </td>
+      </tr>
+    </table>
+    <div v-if="hint" class="box" style="margin-top:10px;">
+      <strong>{{ t('ai') }} (#{{ hint.customerId }}):</strong> {{ hint.suggestion }}
+    </div>
+    <div v-if="history.length" class="box" style="margin-top:10px;">
+      <strong>{{ t('history') }}</strong>
+      <div v-for="o in history" :key="o.id">
+        #{{ o.id }} · {{ o.status }} · {{ yuan(o.totalFen) }} ({{ o.promotion }}) · {{ o.createdAt }}
+      </div>
+    </div>
+  </section>
+
+  <section v-if="view === 'counter'" class="box">
+    <h3>{{ t('counter') }}</h3>
+    <div class="line">
+      <select v-model="pickedCustomerId">
+        <option v-for="c in customers" :key="c.id" :value="c.id">#{{ c.id }} {{ c.name }} ({{ c.type }})</option>
+      </select>
+      <button class="btn main" @click="startOrder">{{ t('newOrder') }}</button>
+    </div>
+    <div v-if="activeOrder">
+      <p>Order #{{ activeOrder.id }} ({{ activeOrder.status }})</p>
+      <div class="line">
+        <select v-model="cupDraft.drinkId">
+          <option v-for="d in drinks" :key="d.id" :value="d.id">{{ d.id }} {{ d.name }}</option>
+        </select>
+        <select v-model="cupDraft.size"><option>M</option><option>L</option></select>
+        <select v-model="cupDraft.ice"><option>NORMAL</option><option>LESS</option><option>NONE</option><option>HOT</option></select>
+      </div>
+      <div class="line">
+        <label v-for="tp in toppings" :key="tp.code">
+          <input type="checkbox" :value="tp.code" v-model="cupDraft.toppings" /> {{ tp.code }} (+{{ (tp.priceFen/100).toFixed(0) }})
+        </label>
+        <button class="btn" @click="appendCup">{{ t('addCup') }}</button>
+      </div>
+      <div class="line">
+        <button class="btn main" @click="pay(activeOrder.id)">{{ t('pay') }}</button>
+        <button class="btn" @click="cancel(activeOrder.id)">{{ t('cancel') }}</button>
+      </div>
+      <div v-for="cup in activeOrder.cups" :key="cup.id">
+        {{ cup.drinkName }} ({{ cup.size }}, {{ cup.ice }}) [{{ cup.toppings.join(', ') }}] - {{ yuan(cup.priceFen) }}
+      </div>
+    </div>
+  </section>
+
+  <section v-if="view === 'orders'" class="box">
+    <h3>{{ t('orders') }}</h3>
+    <div class="line">
+      <select v-model="filterStatus" @change="fetchOrders">
+        <option value="">ALL</option><option value="NEW">NEW</option><option value="PAID">PAID</option><option value="CANCELLED">CANCELLED</option>
+      </select>
+    </div>
+    <div v-for="o in orders" :key="o.id" class="box">
+      <div><strong>#{{ o.id }}</strong> · Customer {{ o.customerId }} · {{ o.status }} · {{ yuan(o.totalFen) }} ({{ o.promotion }})</div>
+      <div v-if="o.status === 'NEW'" style="margin-top:6px;">
+        <button class="btn main" @click="pay(o.id)">{{ t('pay') }}</button>
+        <button class="btn" @click="cancel(o.id)">{{ t('cancel') }}</button>
+      </div>
+    </div>
+  </section>
+
+  <section v-if="view === 'report'" class="box">
+    <h3>{{ t('report') }}</h3>
+    <div class="line">
+      <input v-model="ownerName" placeholder="owner" />
+      <input v-model="ownerPass" type="password" placeholder="owner123" />
+      <button class="btn main" @click="fetchReport">{{ t('login') }}</button>
+    </div>
+    <div v-if="summary">
+      <p>{{ t('paidOrders') }}: <strong>{{ summary.paidOrders }}</strong></p>
+      <p>{{ t('revenue') }}: <strong>{{ yuan(summary.revenueFen) }}</strong></p>
+    </div>
+  </section>
+</div>
+
+<script>
+const BASE = window.location.port === '5500' ? 'http://localhost:8080/api' : '/api';
+const DICT = {
+  en: { menu:'Menu', customers:'Customers', counter:'Counter', orders:'Orders', report:'Report', name:'Name', kind:'Kind', type:'Type', actions:'Actions', add:'Add', history:'History', ai:'AI Hint', delete:'Delete', newOrder:'New Order', addCup:'Add Cup', pay:'Pay', cancel:'Cancel', login:'Owner Login', paidOrders:'Paid Orders', revenue:'Revenue' },
+  zh: { menu:'菜单', customers:'顾客', counter:'点单台', orders:'订单', report:'营业报表', name:'姓名', kind:'分类', type:'类型', actions:'操作', add:'添加', history:'历史订单', ai:'AI 推荐', delete:'删除', newOrder:'开新单', addCup:'加一杯', pay:'结账', cancel:'取消', login:'店主登录', paidOrders:'已支付订单', revenue:'总营收' }
+};
+
+Vue.createApp({
+  data() {
+    return {
+      lang: 'en', view: 'menu', views: ['menu','customers','counter','orders','report'],
+      drinks: [], toppings: [], customers: [], orders: [], history: [], hint: null,
+      draftCust: { name: '', type: 'STUDENT' }, pickedCustomerId: null, activeOrder: null,
+      cupDraft: { drinkId: 'D01', size: 'M', ice: 'NORMAL', toppings: [] },
+      filterStatus: '', ownerName: 'owner', ownerPass: 'owner123', summary: null,
+      err: '', note: ''
+    };
+  },
+  mounted() { this.fetchMenu(); this.fetchCustomers(); },
+  methods: {
+    t(k) { return DICT[this.lang][k] || k; },
+    yuan(fen) { return (fen / 100).toFixed(2) + ' CNY'; },
+    async callApi(path, opts = {}) {
+      this.err = ''; this.note = '';
+      const res = await fetch(BASE + path, opts);
+      if (res.status === 204) return null;
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        this.err = (body.error || ('HTTP_' + res.status)) + ': ' + (body.message || 'Request failed');
+        throw new Error(this.err);
+      }
+      return body;
+    },
+    async fetchMenu() {
+      this.drinks = await this.callApi('/drinks');
+      this.toppings = await this.callApi('/toppings');
+    },
+    async fetchCustomers() {
+      this.customers = await this.callApi('/customers');
+      if (this.customers.length && !this.pickedCustomerId) this.pickedCustomerId = this.customers[0].id;
+    },
+    async saveCustomer() {
+      await this.callApi('/customers', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(this.draftCust) });
+      this.draftCust.name = ''; this.note = 'Customer added'; this.fetchCustomers();
+    },
+    async dropCustomer(id) {
+      await this.callApi('/customers/' + id, { method: 'DELETE' });
+      this.note = 'Customer deleted'; this.fetchCustomers();
+    },
+    async showHistory(id) { this.history = await this.callApi('/customers/' + id + '/orders'); },
+    async askAi(id) { this.hint = await this.callApi('/customers/' + id + '/suggestion'); },
+    openView(v) {
+      this.view = v; this.err = ''; this.note = '';
+      if (v === 'menu') this.fetchMenu();
+      if (v === 'customers' || v === 'counter') this.fetchCustomers();
+      if (v === 'orders') this.fetchOrders();
+    },
+    async startOrder() {
+      this.activeOrder = await this.callApi('/orders', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ customerId: this.pickedCustomerId }) });
+    },
+    async appendCup() {
+      await this.callApi('/orders/' + this.activeOrder.id + '/cups', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(this.cupDraft) });
+      this.activeOrder = await this.callApi('/orders/' + this.activeOrder.id);
+      this.cupDraft.toppings = [];
+    },
+    async pay(id) {
+      const done = await this.callApi('/orders/' + id + '/pay', { method: 'POST' });
+      if (this.activeOrder && this.activeOrder.id === id) this.activeOrder = done;
+      this.note = 'Paid (' + done.promotion + ')'; this.fetchOrders();
+    },
+    async cancel(id) {
+      const done = await this.callApi('/orders/' + id + '/cancel', { method: 'POST' });
+      if (this.activeOrder && this.activeOrder.id === id) this.activeOrder = done;
+      this.note = 'Cancelled'; this.fetchOrders();
+    },
+    async fetchOrders() {
+      const q = this.filterStatus ? ('?status=' + this.filterStatus) : '';
+      this.orders = await this.callApi('/orders' + q);
+    },
+    async fetchReport() {
+      const auth = btoa(this.ownerName + ':' + this.ownerPass);
+      this.summary = await this.callApi('/report', { headers: { Authorization: 'Basic ' + auth } });
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

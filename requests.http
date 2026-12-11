@@ -1,0 +1,84 @@
+### 1 · list drinks (cheapest first) · 200
+GET http://localhost:8080/api/drinks
+
+### 2 · single drink · 200
+GET http://localhost:8080/api/drinks/D03
+
+### 3 · missing drink · 404 UNKNOWN_DRINK
+GET http://localhost:8080/api/drinks/D99
+
+### 4 · list toppings · 200
+GET http://localhost:8080/api/toppings
+
+### 5 · create student customer · 201
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{"name": "Li Wei", "type": "STUDENT"}
+
+### 6 · empty name rejected · 400 INVALID_DATA
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{"name": "", "type": "STUDENT"}
+
+### 7 · list customers · 200
+GET http://localhost:8080/api/customers
+
+### 8 · update customer · 200
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{"name": "Li Wei", "type": "STUDENT"}
+
+### 9 · open order · 201
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{"customerId": 1}
+
+### 10 · unknown customer in body · 400 UNKNOWN_CUSTOMER
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{"customerId": 99}
+
+### 11 · add cup · 201
+POST http://localhost:8080/api/orders/1/cups
+Content-Type: application/json
+
+{"drinkId": "D01", "size": "L", "ice": "LESS", "toppings": ["PEARL", "PUDDING"]}
+
+### 12 · hot fruit tea rejected · 400 ICE_NOT_ALLOWED
+POST http://localhost:8080/api/orders/1/cups
+Content-Type: application/json
+
+{"drinkId": "D03", "size": "M", "ice": "HOT", "toppings": []}
+
+### 13 · duplicate topping rejected · 400 DUPLICATE_TOPPING
+POST http://localhost:8080/api/orders/1/cups
+Content-Type: application/json
+
+{"drinkId": "D01", "size": "M", "ice": "NORMAL", "toppings": ["PEARL", "PEARL"]}
+
+### 14 · pay order (STUDENT 10% off) · 200 PAID
+POST http://localhost:8080/api/orders/1/pay
+
+### 15 · pay again rejected · 400 INVALID_STATE
+POST http://localhost:8080/api/orders/1/pay
+
+### 16 · delete customer with orders rejected · 400 CUSTOMER_HAS_ORDERS
+DELETE http://localhost:8080/api/customers/1
+
+### 17 · customer order history · 200
+GET http://localhost:8080/api/customers/1/orders
+
+### 18 · AI drink suggestion · 200
+GET http://localhost:8080/api/customers/1/suggestion
+
+### 19 · report without owner login · 401
+GET http://localhost:8080/api/report
+
+### 20 · report as owner · 200
+GET http://localhost:8080/api/report
+Authorization: Basic owner owner123

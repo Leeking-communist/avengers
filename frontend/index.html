@@ -3,226 +3,1674 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Averngers Bubble Tea Shop</title>
-  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <title>Avengers Tea Bar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg: #f6f2eb; --card: #ffffff; --ink: #2a211c; --accent: #5c3d2e; --line: #e2d9ce; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 0 auto; padding: 18px; background: var(--bg); color: var(--ink); }
-    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
-    nav button, .btn { padding: 6px 12px; margin-right: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; border-radius: 6px; }
-    nav button.active, .btn.main { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
-    .line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-    input, select { padding: 6px 8px; border: 1px solid #cbbda9; border-radius: 4px; }
-    .err { color: #a61c1c; font-weight: 600; margin: 8px 0; }
-    .note { color: #225c2b; font-weight: 600; margin: 8px 0; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #efe9e0; }
+    :root {
+      --bg-paper: #efe6d7;
+      --cotton: #fcfaf5;
+      --cotton-soft: #f6f0e4;
+      --ink: #271e17;
+      --ink-muted: #6f6053;
+      --terracotta: #d57c5b;
+      --terracotta-hover: #c36b4a;
+      --terracotta-soft: #f6e4dc;
+      --tea-dark: #4f3524;
+      --sage: #5c7a52;
+      --stamp: #b83b32;
+      --line: #e4dacb;
+      --line-btn: #a99b8d;
+      --tape: rgba(219, 202, 174, 0.62);
+      --serif: "Playfair Display", Georgia, "Songti SC", "Noto Serif SC", serif;
+      --sans: "DM Sans", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "JetBrains Mono", "Courier New", Courier, ui-monospace, monospace;
+      --shadow-bar: 0 8px 24px rgba(72, 52, 32, 0.10), 0 1px 4px rgba(72, 52, 32, 0.06);
+      --shadow-card: 0 14px 34px rgba(72, 52, 32, 0.12), 0 2px 8px rgba(72, 52, 32, 0.06);
+      --shadow-ticket: drop-shadow(0 14px 24px rgba(72, 52, 32, 0.15)) drop-shadow(0 2px 5px rgba(72, 52, 32, 0.07));
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--ink);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(ellipse at 6% 12%, rgba(210, 184, 146, 0.34) 0%, transparent 40%),
+        radial-gradient(ellipse at 95% 22%, rgba(204, 174, 134, 0.30) 0%, transparent 38%),
+        radial-gradient(ellipse at 86% 90%, rgba(210, 182, 144, 0.28) 0%, transparent 42%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E");
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .corner-art {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.92;
+    }
+    .corner-art.tr { top: -6px; right: -6px; width: 255px; }
+    .corner-art.bl { bottom: -8px; left: -8px; width: 250px; }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 22px 54px;
+    }
+
+    .topbar {
+      background: var(--cotton);
+      border-radius: 3px;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-bar);
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 18px;
+      border-right: 1px solid var(--line);
+    }
+    .brand-icon { width: 38px; height: 40px; flex-shrink: 0; }
+    .brand-title {
+      font-family: var(--sans);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 13px;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s ease;
+    }
+    .nav-btn:hover { color: var(--terracotta); }
+    .nav-btn.active { color: var(--terracotta); }
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 2px;
+      height: 2px;
+      background: var(--terracotta);
+      border-radius: 2px;
+    }
+    .nav-leaf {
+      width: 15px;
+      height: 15px;
+      margin-top: -10px;
+      margin-left: -2px;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-btn {
+      background: #fff;
+      border: 1.2px solid #7f7368;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .lang-btn:hover { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+    .staff-pill {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: #efe6d7;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .pos-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .banner {
+      padding: 10px 16px;
+      border-radius: 4px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(72, 52, 32, 0.08);
+    }
+    .banner.err { background: #fdf0ee; border: 1px solid #dca098; color: #9c2b20; }
+    .banner.ok { background: #eef6ed; border: 1px solid #9dc298; color: #2b5c27; }
+    .banner.info { background: #f8f2e6; border: 1px solid #d5c3a8; color: #6e5238; }
+    .banner button { background: none; border: none; font-size: 17px; cursor: pointer; color: inherit; }
+
+    .paper-card {
+      position: relative;
+      background: var(--cotton);
+      border-radius: 2px;
+      box-shadow: var(--shadow-card);
+      overflow: visible;
+    }
+    .paper-card.taped::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      width: 96px;
+      height: 22px;
+      transform: translateX(-50%) rotate(-1deg);
+      background: var(--tape);
+      border-left: 2px dotted rgba(168, 146, 114, 0.45);
+      border-right: 2px dotted rgba(168, 146, 114, 0.45);
+      box-shadow: 0 2px 4px rgba(72, 52, 32, 0.10);
+      backdrop-filter: blur(1px);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .crinkle-strip {
+      position: relative;
+      margin: 0;
+      padding: 13px 22px;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,0.62) 0%, rgba(208,194,174,0.34) 24%, rgba(255,254,250,0.75) 45%, rgba(196,180,158,0.36) 66%, rgba(255,253,248,0.58) 84%, rgba(206,190,168,0.32) 100%),
+        #f2ebe0;
+      border-bottom: 1.5px solid #d8cbb8;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.72),
+        inset 0 -3px 6px rgba(124, 98, 68, 0.11),
+        0 3px 7px rgba(72, 52, 32, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .strip-label {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .postmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #8c7b6b;
+      opacity: 0.8;
+    }
+    .postmark-box {
+      border: 1px solid #9c8c7c;
+      padding: 2px 6px;
+      border-radius: 2px;
+      letter-spacing: 0.06em;
+    }
+
+    .card-body { padding: 20px 26px 26px; }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.62fr) minmax(295px, 0.88fr);
+      gap: 26px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .counter-grid { grid-template-columns: 1fr; }
+      .brand { border-right: none; padding-right: 0; }
+    }
+
+    .control-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    select, input[type="text"], input[type="password"] {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #fff;
+      border: 1.2px solid var(--line-btn);
+      border-radius: 5px;
+      padding: 7px 11px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--terracotta); }
+
+    .drink-hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 4px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cup-art-wrap {
+      position: relative;
+      width: 92px;
+      height: 100px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cup-tag {
+      position: absolute;
+      top: 2px;
+      right: -2px;
+      background: #f3eadc;
+      border: 1px solid #8a7866;
+      border-radius: 2px;
+      padding: 1px 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b493a;
+      transform: rotate(10deg);
+      box-shadow: 0 2px 4px rgba(60, 42, 24, 0.12);
+    }
+    .drink-hero-title {
+      font-family: var(--serif);
+      font-size: 31px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .drink-hero-desc {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin: 7px 0 0;
+      line-height: 1.48;
+      max-width: 440px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin: 15px 0 8px;
+    }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .choice-group.no-border { border-bottom: none; padding-bottom: 4px; }
+
+    .choice-btn {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 20px;
+      min-width: 84px;
+      border-radius: 6px;
+      border: 1.2px solid var(--line-btn);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+    }
+    .choice-btn.selected {
+      background: var(--terracotta);
+      color: #fff;
+      border-color: var(--terracotta);
+      box-shadow: 0 2px 6px rgba(213, 124, 91, 0.28);
+    }
+    .choice-btn:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .rule-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 6px 0 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 20px;
+      border-radius: 6px;
+      border: none;
+      background:
+        linear-gradient(102deg, rgba(255,255,255,0.14) 0%, transparent 32%, rgba(255,255,255,0.10) 58%, transparent 100%),
+        var(--terracotta);
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(196, 104, 69, 0.30);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--terracotta-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-sm {
+      padding: 7px 14px;
+      border-radius: 5px;
+      border: 1.2px solid var(--line-btn);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:hover:not(:disabled) { border-color: var(--terracotta); color: var(--terracotta); }
+    .btn-sm.solid { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+    .btn-sm.solid:hover:not(:disabled) { background: var(--terracotta-hover); color: #fff; }
+    .btn-sm.danger { color: var(--stamp); border-color: #d99b94; }
+    .btn-sm.danger:hover:not(:disabled) { background: #fdf0ee; }
+
+    .ticket-wrap {
+      position: relative;
+      filter: var(--shadow-ticket);
+      padding-top: 9px;
+    }
+    .ticket-wrap::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      width: 78px;
+      height: 20px;
+      transform: translateX(-50%) rotate(1.5deg);
+      background: var(--tape);
+      border-left: 2px dotted rgba(168, 146, 114, 0.45);
+      border-right: 2px dotted rgba(168, 146, 114, 0.45);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .ticket {
+      position: relative;
+      background: #fcfaf5;
+      padding: 24px 22px 22px;
+      font-family: var(--mono);
+      color: #2b221b;
+    }
+    .ticket::before,
+    .ticket::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-size: 14px 10px;
+      background-repeat: repeat-x;
+    }
+    .ticket::before {
+      top: -10px;
+      background-image:
+        linear-gradient(135deg, transparent 50%, #fcfaf5 50%),
+        linear-gradient(225deg, transparent 50%, #fcfaf5 50%);
+    }
+    .ticket::after {
+      bottom: -10px;
+      background-image:
+        linear-gradient(315deg, transparent 50%, #fcfaf5 50%),
+        linear-gradient(45deg, transparent 50%, #fcfaf5 50%);
+    }
+
+    .ticket-head {
+      text-align: center;
+      border-bottom: 1.5px dashed #c8bba8;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .ticket-shop {
+      font-family: var(--sans);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .ticket-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+    .ticket-item { margin-bottom: 12px; font-size: 12px; }
+    .dot-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .dot-row.bold { font-weight: 700; font-size: 12.5px; }
+    .dot-leader {
+      flex: 1;
+      border-bottom: 1.5px dotted #b7aa9a;
+      min-width: 14px;
+      transform: translateY(-3px);
+    }
+    .ticket-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      padding-left: 10px;
+      margin-top: 3px;
+    }
+    .ticket-totals {
+      border-top: 1.5px dashed #c8bba8;
+      margin-top: 14px;
+      padding-top: 12px;
+      font-size: 11.5px;
+    }
+    .ticket-totals .dot-row { margin-bottom: 6px; }
+    .ticket-totals .t-grand {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px solid #2b221b;
+    }
+    .ticket-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .ticket-actions button { flex: 1; }
+
+    .stamp-area {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 18px 0 12px;
+    }
+    .stamp {
+      padding: 6px 20px;
+      border: 3px double var(--stamp);
+      border-radius: 6px;
+      color: var(--stamp);
+      text-align: center;
+      transform: rotate(-10deg);
+      opacity: 0.88;
+      background: rgba(184, 59, 50, 0.03);
+    }
+    .stamp-sub {
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .stamp-main {
+      font-family: var(--sans);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      line-height: 1.04;
+      margin: 2px 0;
+    }
+    .stamp.cancelled {
+      border-color: #6f6053;
+      color: #6f6053;
+      background: rgba(111, 96, 83, 0.04);
+    }
+
+    .barcode {
+      height: 26px;
+      width: 66%;
+      margin: 14px auto 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #2b221b 0px, #2b221b 2px, transparent 2px, transparent 4px,
+        #2b221b 4px, #2b221b 5px, transparent 5px, transparent 8px,
+        #2b221b 8px, #2b221b 11px, transparent 11px, transparent 13px
+      );
+      opacity: 0.82;
+    }
+    .ticket-foot {
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .menu-item {
+      background: var(--cotton-soft);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .menu-item-top { display: flex; justify-content: space-between; align-items: center; }
+    .code-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: #efe2ce;
+      color: var(--tea-dark);
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+    .kind-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sage);
+      background: #e7efe5;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .menu-item h4 { font-family: var(--serif); font-size: 20px; margin: 4px 0 0; }
+    .price-pair {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--tea-dark);
+      border-top: 1px dashed #cbbca7;
+      padding-top: 8px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+    th {
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: var(--cotton-soft);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .kpi-card {
+      background: var(--cotton-soft);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .kpi-val { font-family: var(--serif); font-size: 29px; font-weight: 700; color: var(--tea-dark); margin-top: 6px; }
+
+    .sub-panel {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: var(--cotton-soft);
+      border: 1px dashed #c8bba8;
+      border-radius: 5px;
+    }
+    .empty-state { text-align: center; padding: 20px 10px; color: var(--ink-muted); font-size: 13px; }
+    .status-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .status-NEW { background: #f8ebd4; color: #8c5a18; }
+    .status-PAID { background: #e3f1e1; color: #2b5c27; }
+    .status-CANCELLED { background: #eee6df; color: #6f6053; }
   </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <div>
-      <strong>Averngers Tea Bar</strong>
-      <nav style="margin-top:8px;">
-        <button v-for="v in views" :key="v" :class="{active: view === v}" @click="openView(v)">{{ t(v) }}</button>
-      </nav>
-    </div>
-    <button class="btn" @click="lang = lang === 'en' ? 'zh' : 'en'">{{ lang === 'en' ? '中文' : 'English' }}</button>
-  </header>
+  <svg class="corner-art tr" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+    <path d="M254 6 C198 40, 166 90, 134 146" stroke="#5a6e46" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M216 32 C184 8, 148 18, 142 46 C168 56, 196 50, 216 32 Z" fill="#9fb684" fill-opacity="0.82" stroke="#4a5f39" stroke-width="1.4"/>
+    <path d="M188 72 C222 60, 246 76, 242 104 C214 106, 196 93, 188 72 Z" fill="#86a06c" fill-opacity="0.82" stroke="#4a5f39" stroke-width="1.4"/>
+    <path d="M164 106 C134 88, 108 102, 108 126 C132 132, 152 124, 164 106 Z" fill="#aac090" fill-opacity="0.8" stroke="#4a5f39" stroke-width="1.4"/>
+    <circle cx="212" cy="166" r="8" fill="#3e2a1e"/>
+    <circle cx="234" cy="180" r="6.5" fill="#543b2c"/>
+    <circle cx="218" cy="196" r="7" fill="#3e2a1e"/>
+    <circle cx="198" cy="184" r="5.5" fill="#684a38"/>
+    <circle cx="210" cy="164" r="2" fill="#967762"/>
+  </svg>
+  <svg class="corner-art bl" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+    <path d="M8 254 C62 206, 96 156, 122 108" stroke="#5a6e46" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M44 216 C16 188, 22 152, 50 146 C62 174, 60 198, 44 216 Z" fill="#9fb684" fill-opacity="0.82" stroke="#4a5f39" stroke-width="1.4"/>
+    <path d="M76 184 C106 200, 134 190, 140 164 C114 156, 92 164, 76 184 Z" fill="#86a06c" fill-opacity="0.82" stroke="#4a5f39" stroke-width="1.4"/>
+    <circle cx="46" cy="100" r="7.5" fill="#3e2a1e"/>
+    <circle cx="26" cy="116" r="6" fill="#543b2c"/>
+    <circle cx="44" cy="128" r="5.5" fill="#3e2a1e"/>
+  </svg>
 
-  <div v-if="err" class="err">{{ err }}</div>
-  <div v-if="note" class="note">{{ note }}</div>
+  <div class="shell" id="app"></div>
 
-  <section v-if="view === 'menu'" class="box">
-    <h3>{{ t('menu') }}</h3>
-    <table>
-      <tr><th>ID</th><th>{{ t('name') }}</th><th>{{ t('kind') }}</th><th>M</th><th>L</th></tr>
-      <tr v-for="d in drinks" :key="d.id">
-        <td>{{ d.id }}</td><td>{{ d.name }}</td><td>{{ d.kind }}</td>
-        <td>{{ yuan(d.priceMFen) }}</td><td>{{ yuan(d.priceLFen) }}</td>
-      </tr>
-    </table>
-  </section>
+  <script>
+    const BASE = window.location.port === '5500' ? 'http://localhost:8080/api' : '/api';
 
-  <section v-if="view === 'customers'" class="box">
-    <h3>{{ t('customers') }}</h3>
-    <div class="line">
-      <input v-model="draftCust.name" :placeholder="t('name')" />
-      <select v-model="draftCust.type"><option value="STUDENT">STUDENT</option><option value="REGULAR">REGULAR</option></select>
-      <button class="btn main" @click="saveCustomer">{{ t('add') }}</button>
-    </div>
-    <table>
-      <tr><th>ID</th><th>{{ t('name') }}</th><th>{{ t('type') }}</th><th>{{ t('actions') }}</th></tr>
-      <tr v-for="c in customers" :key="c.id">
-        <td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.type }}</td>
-        <td>
-          <button class="btn" @click="showHistory(c.id)">{{ t('history') }}</button>
-          <button class="btn" @click="askAi(c.id)">{{ t('ai') }}</button>
-          <button class="btn" @click="dropCustomer(c.id)">{{ t('delete') }}</button>
-        </td>
-      </tr>
-    </table>
-    <div v-if="hint" class="box" style="margin-top:10px;">
-      <strong>{{ t('ai') }} (#{{ hint.customerId }}):</strong> {{ hint.suggestion }}
-    </div>
-    <div v-if="history.length" class="box" style="margin-top:10px;">
-      <strong>{{ t('history') }}</strong>
-      <div v-for="o in history" :key="o.id">
-        #{{ o.id }} · {{ o.status }} · {{ yuan(o.totalFen) }} ({{ o.promotion }}) · {{ o.createdAt }}
-      </div>
-    </div>
-  </section>
-
-  <section v-if="view === 'counter'" class="box">
-    <h3>{{ t('counter') }}</h3>
-    <div class="line">
-      <select v-model="pickedCustomerId">
-        <option v-for="c in customers" :key="c.id" :value="c.id">#{{ c.id }} {{ c.name }} ({{ c.type }})</option>
-      </select>
-      <button class="btn main" @click="startOrder">{{ t('newOrder') }}</button>
-    </div>
-    <div v-if="activeOrder">
-      <p>Order #{{ activeOrder.id }} ({{ activeOrder.status }})</p>
-      <div class="line">
-        <select v-model="cupDraft.drinkId">
-          <option v-for="d in drinks" :key="d.id" :value="d.id">{{ d.id }} {{ d.name }}</option>
-        </select>
-        <select v-model="cupDraft.size"><option>M</option><option>L</option></select>
-        <select v-model="cupDraft.ice"><option>NORMAL</option><option>LESS</option><option>NONE</option><option>HOT</option></select>
-      </div>
-      <div class="line">
-        <label v-for="tp in toppings" :key="tp.code">
-          <input type="checkbox" :value="tp.code" v-model="cupDraft.toppings" /> {{ tp.code }} (+{{ (tp.priceFen/100).toFixed(0) }})
-        </label>
-        <button class="btn" @click="appendCup">{{ t('addCup') }}</button>
-      </div>
-      <div class="line">
-        <button class="btn main" @click="pay(activeOrder.id)">{{ t('pay') }}</button>
-        <button class="btn" @click="cancel(activeOrder.id)">{{ t('cancel') }}</button>
-      </div>
-      <div v-for="cup in activeOrder.cups" :key="cup.id">
-        {{ cup.drinkName }} ({{ cup.size }}, {{ cup.ice }}) [{{ cup.toppings.join(', ') }}] - {{ yuan(cup.priceFen) }}
-      </div>
-    </div>
-  </section>
-
-  <section v-if="view === 'orders'" class="box">
-    <h3>{{ t('orders') }}</h3>
-    <div class="line">
-      <select v-model="filterStatus" @change="fetchOrders">
-        <option value="">ALL</option><option value="NEW">NEW</option><option value="PAID">PAID</option><option value="CANCELLED">CANCELLED</option>
-      </select>
-    </div>
-    <div v-for="o in orders" :key="o.id" class="box">
-      <div><strong>#{{ o.id }}</strong> · Customer {{ o.customerId }} · {{ o.status }} · {{ yuan(o.totalFen) }} ({{ o.promotion }})</div>
-      <div v-if="o.status === 'NEW'" style="margin-top:6px;">
-        <button class="btn main" @click="pay(o.id)">{{ t('pay') }}</button>
-        <button class="btn" @click="cancel(o.id)">{{ t('cancel') }}</button>
-      </div>
-    </div>
-  </section>
-
-  <section v-if="view === 'report'" class="box">
-    <h3>{{ t('report') }}</h3>
-    <div class="line">
-      <input v-model="ownerName" placeholder="owner" />
-      <input v-model="ownerPass" type="password" placeholder="owner123" />
-      <button class="btn main" @click="fetchReport">{{ t('login') }}</button>
-    </div>
-    <div v-if="summary">
-      <p>{{ t('paidOrders') }}: <strong>{{ summary.paidOrders }}</strong></p>
-      <p>{{ t('revenue') }}: <strong>{{ yuan(summary.revenueFen) }}</strong></p>
-    </div>
-  </section>
-</div>
-
-<script>
-const BASE = window.location.port === '5500' ? 'http://localhost:8080/api' : '/api';
-const DICT = {
-  en: { menu:'Menu', customers:'Customers', counter:'Counter', orders:'Orders', report:'Report', name:'Name', kind:'Kind', type:'Type', actions:'Actions', add:'Add', history:'History', ai:'AI Hint', delete:'Delete', newOrder:'New Order', addCup:'Add Cup', pay:'Pay', cancel:'Cancel', login:'Owner Login', paidOrders:'Paid Orders', revenue:'Revenue' },
-  zh: { menu:'菜单', customers:'顾客', counter:'点单台', orders:'订单', report:'营业报表', name:'姓名', kind:'分类', type:'类型', actions:'操作', add:'添加', history:'历史订单', ai:'AI 推荐', delete:'删除', newOrder:'开新单', addCup:'加一杯', pay:'结账', cancel:'取消', login:'店主登录', paidOrders:'已支付订单', revenue:'总营收' }
-};
-
-Vue.createApp({
-  data() {
-    return {
-      lang: 'en', view: 'menu', views: ['menu','customers','counter','orders','report'],
-      drinks: [], toppings: [], customers: [], orders: [], history: [], hint: null,
-      draftCust: { name: '', type: 'STUDENT' }, pickedCustomerId: null, activeOrder: null,
-      cupDraft: { drinkId: 'D01', size: 'M', ice: 'NORMAL', toppings: [] },
-      filterStatus: '', ownerName: 'owner', ownerPass: 'owner123', summary: null,
-      err: '', note: ''
+    const DEMO_DRINKS = [
+      { id: 'D01', name: 'Classic Pearl Milk Tea', kind: 'DRINK', priceMFen: 1500, priceLFen: 1800 },
+      { id: 'D02', name: 'Taro Milk Tea', kind: 'DRINK', priceMFen: 1700, priceLFen: 2000 },
+      { id: 'D03', name: 'Matcha Latte', kind: 'DRINK', priceMFen: 1800, priceLFen: 2100 },
+      { id: 'D04', name: 'Passion Fruit Tea', kind: 'FRUIT_TEA', priceMFen: 1600, priceLFen: 2000 },
+      { id: 'D05', name: 'Mango Smoothie', kind: 'SMOOTHIE', priceMFen: 1900, priceLFen: 2400 }
+    ];
+    const DEMO_TOPPINGS = [
+      { code: 'PEARL', priceFen: 200 },
+      { code: 'PUDDING', priceFen: 300 },
+      { code: 'COCONUT', priceFen: 200 },
+      { code: 'REDBEAN', priceFen: 200 }
+    ];
+    const DEMO_CUSTOMERS = [
+      { id: 1, name: 'Li Na', type: 'STUDENT' },
+      { id: 2, name: 'Wang Wei', type: 'REGULAR' }
+    ];
+    const DEMO_ORDER = {
+      id: 42,
+      customerId: 1,
+      status: 'PAID',
+      cups: [
+        { id: 1, drinkId: 'D02', drinkName: 'Taro Milk Tea', size: 'L', ice: 'LESS', toppings: ['PEARL', 'PUDDING'], priceFen: 2500 }
+      ],
+      subtotalFen: 2500,
+      discountFen: 250,
+      totalFen: 2250,
+      promotion: 'STUDENT'
     };
-  },
-  mounted() { this.fetchMenu(); this.fetchCustomers(); },
-  methods: {
-    t(k) { return DICT[this.lang][k] || k; },
-    yuan(fen) { return (fen / 100).toFixed(2) + ' CNY'; },
-    async callApi(path, opts = {}) {
-      this.err = ''; this.note = '';
-      const res = await fetch(BASE + path, opts);
-      if (res.status === 204) return null;
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        this.err = (body.error || ('HTTP_' + res.status)) + ': ' + (body.message || 'Request failed');
-        throw new Error(this.err);
+
+    const I18N = {
+      en: {
+        brand: 'AVENGERS TEA BAR',
+        brandSub: 'CRAFT TEA & BOBA · EST. 2026',
+        toggleLang: '中文',
+        staffLabel: 'Staff: Lin',
+        posTag: 'POS 01',
+        nav: { menu: 'Menu', customers: 'Customers', counter: 'Counter', orders: 'Orders', report: 'Owner Console' },
+        counterStrip: 'COUNTER // MILK TEA SERIES · DRINK SELECTION',
+        postmark: 'TEA BAR',
+        newOrder: 'New Order',
+        chooseSize: 'CHOOSE SIZE',
+        sizeM: 'M',
+        sizeL: 'L',
+        chooseIce: 'ICE LEVEL',
+        ice: { HOT: 'HOT', NONE: 'NO ICE', LESS: 'LESS', NORMAL: 'REGULAR' },
+        chooseToppings: 'TOPPINGS (CHOOSE EXTRA)',
+        toppingNames: { PEARL: 'PEARL', COCONUT: 'COCONUT', PUDDING: 'PUDDING', REDBEAN: 'RED BEAN' },
+        kindNames: { DRINK: 'Milk Tea', FRUIT_TEA: 'Fruit Tea', SMOOTHIE: 'Smoothie' },
+        typeNames: { STUDENT: 'Student', REGULAR: 'Regular' },
+        statusNames: { NEW: 'OPEN', PAID: 'PAID', CANCELLED: 'CANCELLED' },
+        promoNames: { NONE: 'NO DISCOUNT', STUDENT: 'STUDENT DISCOUNT (-10%)', DUO: 'DUO DISCOUNT (2ND 50%)', BIG_ORDER: 'BIG ORDER (-5.00 CNY)' },
+        ruleFruit: 'Fruit tea cannot be served hot. Up to 3 toppings.',
+        ruleSmoothie: 'Smoothie supports regular ice only and at most 1 topping.',
+        ruleDrink: 'All ice levels available. Up to 3 toppings.',
+        addCupBtn: 'ADD CUP',
+        needOrderFirst: 'CLICK NEW ORDER TO ADD CUPS',
+        ticketShop: 'AVENGERS TEA BAR',
+        ticketNo: 'ORDER TICKET',
+        ticketCounter: 'COUNTER POS 01',
+        ticketEmpty: 'Start a new order and add cups to print the live ticket.',
+        toppingPrefix: 'Topping',
+        subtotal: 'SUBTOTAL',
+        totalDue: 'TOTAL DUE',
+        payOrder: 'Pay Order',
+        cancelOrder: 'Cancel',
+        stampPaid: 'PAID',
+        stampCancelled: 'CANCELLED',
+        stampFoot: 'AVENGERS TEA BAR // COUNTER',
+        ticketFoot: 'Thank You!',
+        menuStrip: 'MENU // CRAFT DRINKS & TOPPINGS',
+        toppingsTitle: 'Available Toppings',
+        customersStrip: 'CUSTOMERS // PROFILES & AI ADVISOR',
+        namePlaceholder: 'Customer name',
+        addCustomer: 'Add Customer',
+        colId: 'ID',
+        colName: 'Name',
+        colType: 'Tier',
+        colActions: 'Actions',
+        btnHistory: 'History',
+        btnAi: 'AI Hint',
+        btnDelete: 'Delete',
+        aiTitle: 'AI Drink Advisor',
+        historyTitle: 'Order History',
+        noHistory: 'No orders yet for this customer.',
+        ordersStrip: 'ORDERS // COUNTER LEDGER',
+        filterAll: 'All Statuses',
+        customerLabel: 'Customer',
+        noOrders: 'No matching orders found.',
+        reportStrip: 'OWNER CONSOLE // SALES REPORT',
+        ownerUserPlaceholder: 'Owner username',
+        ownerPassPlaceholder: 'Owner password',
+        ownerLogin: 'Unlock Report',
+        liveSyncOn: 'Live Sync: ON (5s)',
+        liveSyncOff: 'Live Sync: OFF',
+        kpiPaid: 'Paid Orders',
+        kpiRevenue: 'Total Revenue',
+        kpiAvg: 'Average Ticket',
+        staffTitle: 'Shift Roster (Local Browser Storage)',
+        staffPlaceholder: 'Staff name',
+        addStaff: 'Add Staff',
+        remove: 'Remove',
+        toastCustomerAdded: 'Customer added.',
+        toastCustomerDeleted: 'Customer removed.',
+        toastOrderCreated: 'New order opened.',
+        toastCupAdded: 'Cup added to ticket.',
+        toastPaid: 'Order paid successfully.',
+        toastCancelled: 'Order cancelled.',
+        toastReportLoaded: 'Owner sales report refreshed.',
+        previewNotice: 'Preview Mode: showing sample counter data. Start Docker Compose on port 8088 for live API orders.',
+        errOffline: 'Cannot reach the API server. Make sure Docker / Spring Boot is running.',
+        drinkDesc: {
+          D01: 'Slow-brewed Assam black tea blended with creamy house milk and warm brown-sugar pearls.',
+          D02: 'Fragrant craft black tea infused with fresh taro puree and creamy house milk, served with sweet tapioca pearls.',
+          D03: 'Stone-ground Uji matcha whisked over chilled milk with a smooth roasted tea finish.',
+          D04: 'Bright jasmine green tea shaken with tangy passion fruit and seasonal citrus.',
+          D05: 'Chilled ripe mango blended into a velvety smoothie with sweet coconut cream.'
+        },
+        drinkZh: {}
+      },
+      zh: {
+        brand: '复仇者茶吧',
+        brandSub: '手作原叶茶 · 珍珠奶茶铺',
+        toggleLang: 'English',
+        staffLabel: '店员：林',
+        posTag: '收银台 01',
+        nav: { menu: '菜单', customers: '顾客', counter: '点单台', orders: '订单', report: '店主后台' },
+        counterStrip: '点单台 // 奶茶系列 · 现调饮品选择',
+        postmark: '茶吧印',
+        newOrder: '开新单',
+        chooseSize: '选择杯型',
+        sizeM: '中杯',
+        sizeL: '大杯',
+        chooseIce: '温度与冰度',
+        ice: { HOT: '热饮', NONE: '去冰', LESS: '少冰', NORMAL: '标准冰' },
+        chooseToppings: '小料加选（可选）',
+        toppingNames: { PEARL: '珍珠', COCONUT: '椰果', PUDDING: '布丁', REDBEAN: '红豆' },
+        kindNames: { DRINK: '奶茶', FRUIT_TEA: '果茶', SMOOTHIE: '冰沙' },
+        typeNames: { STUDENT: '学生会员', REGULAR: '普通顾客' },
+        statusNames: { NEW: '待支付', PAID: '已支付', CANCELLED: '已取消' },
+        promoNames: { NONE: '无优惠', STUDENT: '学生优惠（9折）', DUO: '双杯第二杯半价', BIG_ORDER: '满50减5元' },
+        ruleFruit: '果茶不支持热饮，最多可选 3 种小料。',
+        ruleSmoothie: '冰沙仅支持标准冰，最多可选 1 种小料。',
+        ruleDrink: '支持全部冰度与热饮，最多可选 3 种小料。',
+        addCupBtn: '加入当前订单',
+        needOrderFirst: '请先点击“开新单”再加杯',
+        ticketShop: '复仇者茶吧',
+        ticketNo: '点单小票',
+        ticketCounter: '收银台 01',
+        ticketEmpty: '开启新订单并添加饮品后，这里会实时生成小票。',
+        toppingPrefix: '小料',
+        subtotal: '小计',
+        totalDue: '应付总额',
+        payOrder: '确认结账',
+        cancelOrder: '取消订单',
+        stampPaid: '已支付',
+        stampCancelled: '已取消',
+        stampFoot: '复仇者茶吧 // 点单台',
+        ticketFoot: '感谢光临',
+        menuStrip: '菜单 // 精选饮品与小料',
+        toppingsTitle: '可选小料',
+        customersStrip: '顾客管理 // 会员档案与智能推荐',
+        namePlaceholder: '输入顾客姓名',
+        addCustomer: '新增顾客',
+        colId: '编号',
+        colName: '姓名',
+        colType: '会员类型',
+        colActions: '操作',
+        btnHistory: '历史订单',
+        btnAi: '智能推荐',
+        btnDelete: '删除',
+        aiTitle: '智能饮品推荐',
+        historyTitle: '历史订单记录',
+        noHistory: '该顾客暂无历史订单。',
+        ordersStrip: '订单台账 // 门店流水',
+        filterAll: '全部状态',
+        customerLabel: '顾客编号',
+        noOrders: '暂无符合条件的订单。',
+        reportStrip: '店主后台 // 营业额报表',
+        ownerUserPlaceholder: '店主账号',
+        ownerPassPlaceholder: '店主密码',
+        ownerLogin: '解锁报表',
+        liveSyncOn: '自动刷新：开启（5秒）',
+        liveSyncOff: '自动刷新：关闭',
+        kpiPaid: '已支付订单数',
+        kpiRevenue: '总营业额',
+        kpiAvg: '客单均价',
+        staffTitle: '当班店员名单（浏览器本地保存）',
+        staffPlaceholder: '输入店员姓名',
+        addStaff: '添加店员',
+        remove: '移除',
+        toastCustomerAdded: '顾客已添加。',
+        toastCustomerDeleted: '顾客已删除。',
+        toastOrderCreated: '已开启新订单。',
+        toastCupAdded: '已加入订单小票。',
+        toastPaid: '订单结账成功。',
+        toastCancelled: '订单已取消。',
+        toastReportLoaded: '营业报表已更新。',
+        previewNotice: '当前为界面预览模式（未检测到后端），启动本地容器后将自动接入真实接口。',
+        errOffline: '无法连接后端服务，请确认本地容器与后端已启动。',
+        drinkDesc: {
+          D01: '慢火现煮阿萨姆红茶融合醇厚牛乳，搭配温热黑糖珍珠。',
+          D02: '清香原叶红茶融入绵密手作香芋泥与鲜醇牛乳，搭配弹润珍珠。',
+          D03: '宇治抹茶现拂入冰鲜牛乳，茶韵清香顺滑。',
+          D04: '茉莉绿茶手摇百香果与鲜切柑橘，清爽解腻。',
+          D05: '熟芒果肉现打绵密冰沙，融合椰乳果香浓郁。'
+        },
+        drinkZh: {
+          D01: '经典珍珠奶茶',
+          D02: '香芋波波奶茶',
+          D03: '芝士抹茶拿铁',
+          D04: '满杯百香果茶',
+          D05: '杨枝甘露冰沙'
+        }
       }
-      return body;
-    },
-    async fetchMenu() {
-      this.drinks = await this.callApi('/drinks');
-      this.toppings = await this.callApi('/toppings');
-    },
-    async fetchCustomers() {
-      this.customers = await this.callApi('/customers');
-      if (this.customers.length && !this.pickedCustomerId) this.pickedCustomerId = this.customers[0].id;
-    },
-    async saveCustomer() {
-      await this.callApi('/customers', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(this.draftCust) });
-      this.draftCust.name = ''; this.note = 'Customer added'; this.fetchCustomers();
-    },
-    async dropCustomer(id) {
-      await this.callApi('/customers/' + id, { method: 'DELETE' });
-      this.note = 'Customer deleted'; this.fetchCustomers();
-    },
-    async showHistory(id) { this.history = await this.callApi('/customers/' + id + '/orders'); },
-    async askAi(id) { this.hint = await this.callApi('/customers/' + id + '/suggestion'); },
-    openView(v) {
-      this.view = v; this.err = ''; this.note = '';
-      if (v === 'menu') this.fetchMenu();
-      if (v === 'customers' || v === 'counter') this.fetchCustomers();
-      if (v === 'orders') this.fetchOrders();
-    },
-    async startOrder() {
-      this.activeOrder = await this.callApi('/orders', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ customerId: this.pickedCustomerId }) });
-    },
-    async appendCup() {
-      await this.callApi('/orders/' + this.activeOrder.id + '/cups', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(this.cupDraft) });
-      this.activeOrder = await this.callApi('/orders/' + this.activeOrder.id);
-      this.cupDraft.toppings = [];
-    },
-    async pay(id) {
-      const done = await this.callApi('/orders/' + id + '/pay', { method: 'POST' });
-      if (this.activeOrder && this.activeOrder.id === id) this.activeOrder = done;
-      this.note = 'Paid (' + done.promotion + ')'; this.fetchOrders();
-    },
-    async cancel(id) {
-      const done = await this.callApi('/orders/' + id + '/cancel', { method: 'POST' });
-      if (this.activeOrder && this.activeOrder.id === id) this.activeOrder = done;
-      this.note = 'Cancelled'; this.fetchOrders();
-    },
-    async fetchOrders() {
-      const q = this.filterStatus ? ('?status=' + this.filterStatus) : '';
-      this.orders = await this.callApi('/orders' + q);
-    },
-    async fetchReport() {
-      const auth = btoa(this.ownerName + ':' + this.ownerPass);
-      this.summary = await this.callApi('/report', { headers: { Authorization: 'Basic ' + auth } });
+    };
+
+    const DRINK_COLORS = {
+      D01: { body: '#d8b084', top: '#f5ead8' },
+      D02: { body: '#c8b2d3', top: '#f2ecf7' },
+      D03: { body: '#a6be8f', top: '#edf4e6' },
+      D04: { body: '#e8b65d', top: '#fcf0d2' },
+      D05: { body: '#f0b65c', top: '#fff2d6' }
+    };
+
+    const state = {
+      lang: 'en',
+      view: 'counter',
+      previewMode: false,
+      drinks: [],
+      toppings: [],
+      customers: [],
+      orders: [],
+      history: null,
+      historyCustomerName: '',
+      hint: null,
+      pickedCustomerId: null,
+      activeOrder: null,
+      cupDraft: { drinkId: 'D02', size: 'L', ice: 'LESS', toppings: ['PEARL', 'PUDDING'] },
+      draftCust: { name: '', type: 'STUDENT' },
+      filterStatus: '',
+      ownerName: 'owner',
+      ownerPass: 'owner123',
+      summary: null,
+      liveSync: false,
+      liveTimer: null,
+      staff: JSON.parse(localStorage.getItem('avengers_staff') || '["Lin", "Chen"]'),
+      staffDraft: '',
+      err: '',
+      ok: ''
+    };
+
+    function t(key) { return I18N[state.lang][key]; }
+    function fmtMoney(fen) {
+      const val = (Number(fen || 0) / 100).toFixed(2);
+      return state.lang === 'zh' ? '¥' + val : val + ' CNY';
     }
-  }
-}).mount('#app');
-</script>
+    function fmtShort(fen) { return (Number(fen || 0) / 100).toFixed(2); }
+    function drinkName(d) {
+      if (!d) return '';
+      if (state.lang === 'zh' && I18N.zh.drinkZh[d.id]) return I18N.zh.drinkZh[d.id];
+      return d.name;
+    }
+    function drinkNameById(id, fallback) {
+      if (state.lang === 'zh' && I18N.zh.drinkZh[id]) return I18N.zh.drinkZh[id];
+      return fallback || id;
+    }
+    function drinkDesc(d) {
+      if (!d) return '';
+      const map = t('drinkDesc') || {};
+      return map[d.id] || (t('kindNames')[d.kind] || d.kind);
+    }
+    function toppingLabel(code) {
+      return (t('toppingNames') && t('toppingNames')[code]) || code;
+    }
+    function currentDrink() {
+      return state.drinks.find(d => d.id === state.cupDraft.drinkId) || state.drinks[0] || null;
+    }
+    function maxToppings(kind) { return kind === 'SMOOTHIE' ? 1 : 3; }
+    function isIceAllowed(kind, ice) {
+      if (kind === 'FRUIT_TEA' && ice === 'HOT') return false;
+      if (kind === 'SMOOTHIE' && ice !== 'NORMAL') return false;
+      return true;
+    }
+    function previewCupFen() {
+      const d = currentDrink();
+      if (!d) return 0;
+      let total = state.cupDraft.size === 'L' ? d.priceLFen : d.priceMFen;
+      for (const code of state.cupDraft.toppings) {
+        const tp = state.toppings.find(x => x.code === code);
+        if (tp) total += tp.priceFen;
+      }
+      return total;
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function cupIllustration(id) {
+      const c = DRINK_COLORS[id] || { body: '#c8b2d3', top: '#f2ecf7' };
+      return `
+        <svg width="82" height="94" viewBox="0 0 82 94" fill="none" aria-hidden="true">
+          <path d="M16 78 C6 70, 8 56, 20 56 C22 65, 21 73, 16 78 Z" fill="#9bb380" stroke="#4d623b" stroke-width="1.3"/>
+          <path d="M66 78 C76 70, 74 56, 62 56 C60 65, 61 73, 66 78 Z" fill="#89a26e" stroke="#4d623b" stroke-width="1.3"/>
+          <path d="M46 6 L40 24" stroke="#855a3e" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M21 24 H61 L55 81 C54.7 84 52.6 86 49.6 86 H32.4 C29.4 86 27.3 84 27 81 Z" fill="${c.top}" stroke="#4e3728" stroke-width="1.8"/>
+          <path d="M23.5 40 C34 36, 48 45, 58.5 40 L55 81 C54.7 84 52.6 86 49.6 86 H32.4 C29.4 86 27.3 84 27 81 Z" fill="${c.body}"/>
+          <path d="M18 24 H64" stroke="#4e3728" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="33" cy="78" r="3.6" fill="#3a2519"/>
+          <circle cx="41" cy="79" r="3.6" fill="#3a2519"/>
+          <circle cx="49" cy="77" r="3.6" fill="#3a2519"/>
+          <circle cx="37" cy="71" r="3.2" fill="#4f3526"/>
+          <circle cx="45" cy="71" r="3.2" fill="#4f3526"/>
+        </svg>
+      `;
+    }
+
+    async function api(path, opts = {}, silent = false) {
+      if (!silent) state.err = '';
+      try {
+        const res = await fetch(BASE + path, opts);
+        if (res.status === 204) return null;
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = body.message || ('HTTP ' + res.status);
+          if (!silent) { state.err = (body.error ? body.error + ': ' : '') + msg; render(); }
+          throw new Error(msg);
+        }
+        state.previewMode = false;
+        return body;
+      } catch (e) {
+        if (!silent && !state.err) { state.err = t('errOffline'); render(); }
+        throw e;
+      }
+    }
+
+    async function loadBase(initial = false) {
+      try {
+        const [drinks, toppings, customers] = await Promise.all([
+          api('/drinks', {}, initial),
+          api('/toppings', {}, initial),
+          api('/customers', {}, initial)
+        ]);
+        state.drinks = drinks || [];
+        state.toppings = toppings || [];
+        state.customers = customers || [];
+        if (state.drinks.length && !state.drinks.some(d => d.id === state.cupDraft.drinkId)) {
+          state.cupDraft.drinkId = state.drinks[0].id;
+        }
+        if (state.customers.length && !state.pickedCustomerId) {
+          state.pickedCustomerId = state.customers[0].id;
+        }
+        if (initial) state.cupDraft.toppings = [];
+        render();
+      } catch (_) {
+        if (initial && state.drinks.length === 0) {
+          state.previewMode = true;
+          state.drinks = DEMO_DRINKS;
+          state.toppings = DEMO_TOPPINGS;
+          state.customers = DEMO_CUSTOMERS;
+          state.pickedCustomerId = 1;
+          state.activeOrder = DEMO_ORDER;
+          render();
+        }
+      }
+    }
+
+    async function loadOrders() {
+      const q = state.filterStatus ? ('?status=' + encodeURIComponent(state.filterStatus)) : '';
+      try { state.orders = await api('/orders' + q); render(); } catch (_) {}
+    }
+
+    async function loadReport(silent = false) {
+      try {
+        const auth = btoa(state.ownerName + ':' + state.ownerPass);
+        state.summary = await api('/report', { headers: { Authorization: 'Basic ' + auth } }, silent);
+        if (!silent) state.ok = t('toastReportLoaded');
+        render();
+      } catch (_) {}
+    }
+
+    function setView(v) {
+      state.view = v; state.err = ''; state.ok = '';
+      if (v === 'orders') loadOrders();
+      if (v === 'menu' || v === 'counter' || v === 'customers') loadBase(false);
+      render();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'en' ? 'zh' : 'en';
+      document.documentElement.lang = state.lang;
+      render();
+    }
+
+    function selectDrink(id) {
+      state.cupDraft.drinkId = id;
+      const d = currentDrink();
+      if (d) {
+        if (!isIceAllowed(d.kind, state.cupDraft.ice)) state.cupDraft.ice = 'NORMAL';
+        const limit = maxToppings(d.kind);
+        if (state.cupDraft.toppings.length > limit) state.cupDraft.toppings = state.cupDraft.toppings.slice(0, limit);
+      }
+      render();
+    }
+
+    function toggleTopping(code) {
+      const d = currentDrink();
+      const limit = d ? maxToppings(d.kind) : 3;
+      const idx = state.cupDraft.toppings.indexOf(code);
+      if (idx >= 0) state.cupDraft.toppings.splice(idx, 1);
+      else if (state.cupDraft.toppings.length < limit) state.cupDraft.toppings.push(code);
+      render();
+    }
+
+    async function startOrder() {
+      if (!state.pickedCustomerId) return;
+      state.ok = '';
+      state.activeOrder = await api('/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerId: Number(state.pickedCustomerId) })
+      });
+      state.ok = t('toastOrderCreated');
+      render();
+    }
+
+    async function addCup() {
+      if (!state.activeOrder || state.activeOrder.status !== 'NEW') return;
+      state.ok = '';
+      await api('/orders/' + state.activeOrder.id + '/cups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state.cupDraft)
+      });
+      state.activeOrder = await api('/orders/' + state.activeOrder.id);
+      state.cupDraft.toppings = [];
+      state.ok = t('toastCupAdded');
+      render();
+    }
+
+    async function payOrder(id) {
+      state.ok = '';
+      const done = await api('/orders/' + id + '/pay', { method: 'POST' });
+      if (state.activeOrder && state.activeOrder.id === id) state.activeOrder = done;
+      state.ok = t('toastPaid');
+      if (state.view === 'orders') await loadOrders();
+      render();
+    }
+
+    async function cancelOrder(id) {
+      state.ok = '';
+      const done = await api('/orders/' + id + '/cancel', { method: 'POST' });
+      if (state.activeOrder && state.activeOrder.id === id) state.activeOrder = done;
+      state.ok = t('toastCancelled');
+      if (state.view === 'orders') await loadOrders();
+      render();
+    }
+
+    async function addCustomer() {
+      const name = state.draftCust.name.trim();
+      if (!name) return;
+      state.ok = '';
+      await api('/customers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, type: state.draftCust.type })
+      });
+      state.draftCust.name = '';
+      state.ok = t('toastCustomerAdded');
+      await loadBase(false);
+    }
+
+    async function deleteCustomer(id) {
+      state.ok = '';
+      await api('/customers/' + id, { method: 'DELETE' });
+      state.ok = t('toastCustomerDeleted');
+      await loadBase(false);
+    }
+
+    async function viewHistory(id, name) {
+      state.historyCustomerName = name;
+      state.history = await api('/customers/' + id + '/orders');
+      render();
+    }
+
+    async function askAi(id) {
+      state.hint = await api('/customers/' + id + '/suggestion');
+      render();
+    }
+
+    function toggleLiveSync() {
+      state.liveSync = !state.liveSync;
+      if (state.liveTimer) clearInterval(state.liveTimer);
+      state.liveTimer = null;
+      if (state.liveSync) {
+        loadReport(true);
+        state.liveTimer = setInterval(() => { if (state.view === 'report') loadReport(true); }, 5000);
+      }
+      render();
+    }
+
+    function addStaffMember() {
+      const name = state.staffDraft.trim();
+      if (!name) return;
+      state.staff.push(name);
+      state.staffDraft = '';
+      localStorage.setItem('avengers_staff', JSON.stringify(state.staff));
+      render();
+    }
+
+    function removeStaffMember(idx) {
+      state.staff.splice(idx, 1);
+      localStorage.setItem('avengers_staff', JSON.stringify(state.staff));
+      render();
+    }
+
+    function renderCounter() {
+      const d = currentDrink();
+      const canAddCup = state.activeOrder && state.activeOrder.status === 'NEW' && d;
+      const limit = d ? maxToppings(d.kind) : 3;
+      const ruleText = !d ? '' : (d.kind === 'FRUIT_TEA' ? t('ruleFruit') : d.kind === 'SMOOTHIE' ? t('ruleSmoothie') : t('ruleDrink'));
+      const order = state.activeOrder;
+
+      return `
+        <div class="counter-grid">
+          <div class="paper-card taped">
+            <div class="crinkle-strip">
+              <span class="strip-label">${esc(t('counterStrip'))}</span>
+              <span class="postmark">
+                <span>≈≈≈</span>
+                <span class="postmark-box">${esc(t('postmark'))}</span>
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="control-strip">
+                <select style="flex:1; min-width:170px;" onchange="state.pickedCustomerId=this.value">
+                  ${state.customers.map(c => `
+                    <option value="${c.id}" ${Number(state.pickedCustomerId) === c.id ? 'selected' : ''}>
+                      #${c.id} ${esc(c.name)} (${esc(t('typeNames')[c.type] || c.type)})
+                    </option>
+                  `).join('')}
+                </select>
+                <select style="flex:1; min-width:170px;" onchange="selectDrink(this.value)">
+                  ${state.drinks.map(item => `
+                    <option value="${item.id}" ${d && item.id === d.id ? 'selected' : ''}>
+                      ${esc(item.id)} ${esc(drinkName(item))}
+                    </option>
+                  `).join('')}
+                </select>
+                <button class="btn-sm solid" onclick="startOrder()">${esc(t('newOrder'))}</button>
+              </div>
+
+              ${d ? `
+                <div class="drink-hero">
+                  <div class="cup-art-wrap">
+                    ${cupIllustration(d.id)}
+                    <span class="cup-tag">${esc(d.id)}</span>
+                  </div>
+                  <div>
+                    <h2 class="drink-hero-title">${esc(d.id)} ${esc(drinkName(d))}</h2>
+                    <p class="drink-hero-desc">${esc(drinkDesc(d))}</p>
+                  </div>
+                </div>
+
+                <label class="field-label">${esc(t('chooseSize'))}</label>
+                <div class="choice-group">
+                  <button class="choice-btn ${state.cupDraft.size === 'M' ? 'selected' : ''}" onclick="state.cupDraft.size='M';render()">
+                    ${esc(t('sizeM'))}
+                  </button>
+                  <button class="choice-btn ${state.cupDraft.size === 'L' ? 'selected' : ''}" onclick="state.cupDraft.size='L';render()">
+                    ${esc(t('sizeL'))}
+                  </button>
+                </div>
+
+                <label class="field-label">${esc(t('chooseIce'))}</label>
+                <div class="choice-group">
+                  ${['HOT', 'NONE', 'LESS', 'NORMAL'].map(level => {
+                    const allowed = isIceAllowed(d.kind, level);
+                    return `
+                      <button class="choice-btn ${state.cupDraft.ice === level ? 'selected' : ''}"
+                        ${allowed ? '' : 'disabled'}
+                        onclick="state.cupDraft.ice='${level}';render()">
+                        ${esc(t('ice')[level])}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <label class="field-label">${esc(t('chooseToppings'))}</label>
+                <div class="choice-group no-border">
+                  ${state.toppings.map(tp => {
+                    const picked = state.cupDraft.toppings.includes(tp.code);
+                    const maxed = !picked && state.cupDraft.toppings.length >= limit;
+                    return `
+                      <button class="choice-btn ${picked ? 'selected' : ''}"
+                        ${maxed ? 'disabled' : ''}
+                        onclick="toggleTopping('${tp.code}')">
+                        ${esc(toppingLabel(tp.code))} (+${esc(fmtMoney(tp.priceFen))})
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="rule-hint">${esc(ruleText)}</div>
+
+                <button class="btn-primary" ${canAddCup ? '' : 'disabled'} onclick="addCup()">
+                  ${canAddCup
+                    ? `${esc(t('addCupBtn'))} (${esc(fmtMoney(previewCupFen()))}) →`
+                    : `${esc(t('addCupBtn'))} (${esc(fmtMoney(previewCupFen()))}) · ${esc(t('needOrderFirst'))}`}
+                </button>
+              ` : `<div class="empty-state">${esc(t('errOffline'))}</div>`}
+            </div>
+          </div>
+
+          <div class="ticket-wrap">
+            <div class="ticket">
+              <div class="ticket-head">
+                <div class="ticket-shop">${esc(t('ticketShop'))}</div>
+                <div class="ticket-meta">
+                  ${order
+                    ? `${esc(t('ticketNo'))} #${String(order.id).padStart(4, '0')}<br/>${esc(t('ticketCounter'))} · ${esc(t('statusNames')[order.status] || order.status)}`
+                    : `${esc(t('ticketNo'))}<br/>${esc(t('ticketCounter'))}`}
+                </div>
+              </div>
+
+              ${!order ? `<div class="empty-state">${esc(t('ticketEmpty'))}</div>` : `
+                <div>
+                  ${order.cups.length === 0
+                    ? `<div class="empty-state">${esc(t('ticketEmpty'))}</div>`
+                    : order.cups.map(cup => `
+                      <div class="ticket-item">
+                        <div class="dot-row bold">
+                          <span>${esc(cup.drinkId)} ${esc(drinkNameById(cup.drinkId, cup.drinkName))} (${esc(cup.size)})</span>
+                          <span class="dot-leader"></span>
+                          <span>${esc(fmtShort(cup.priceFen))}</span>
+                        </div>
+                        <div class="ticket-sub">• ${esc(t('ice')[cup.ice] || cup.ice)}</div>
+                        ${(cup.toppings || []).map(code => {
+                          const tpObj = state.toppings.find(x => x.code === code);
+                          return `
+                            <div class="ticket-sub dot-row">
+                              <span>• ${esc(t('toppingPrefix'))}: ${esc(toppingLabel(code))}</span>
+                              <span class="dot-leader"></span>
+                              <span>+${esc(fmtShort(tpObj ? tpObj.priceFen : 0))}</span>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    `).join('')}
+                </div>
+
+                <div class="ticket-totals">
+                  <div class="dot-row">
+                    <span>${esc(t('subtotal'))}</span>
+                    <span class="dot-leader"></span>
+                    <span>${esc(fmtMoney(order.subtotalFen))}</span>
+                  </div>
+                  ${order.discountFen > 0 ? `
+                    <div class="dot-row" style="color:var(--stamp);">
+                      <span>${esc(t('promoNames')[order.promotion] || order.promotion)}</span>
+                      <span class="dot-leader"></span>
+                      <span>-${esc(fmtMoney(order.discountFen))}</span>
+                    </div>
+                  ` : ''}
+                  <div class="t-grand">
+                    <span>${esc(t('totalDue'))}</span>
+                    <span>${esc(fmtMoney(order.totalFen))}</span>
+                  </div>
+                </div>
+
+                ${order.status === 'NEW' ? `
+                  <div class="ticket-actions">
+                    <button class="btn-sm solid" ${order.cups.length ? '' : 'disabled'} onclick="payOrder(${order.id})">${esc(t('payOrder'))}</button>
+                    <button class="btn-sm danger" onclick="cancelOrder(${order.id})">${esc(t('cancelOrder'))}</button>
+                  </div>
+                ` : `
+                  <div class="stamp-area">
+                    <div class="stamp ${order.status === 'CANCELLED' ? 'cancelled' : ''}">
+                      <div class="stamp-sub">${esc(order.promotion && order.promotion !== 'NONE' ? (t('promoNames')[order.promotion] || order.promotion) : t('ticketShop'))}</div>
+                      <div class="stamp-main">${esc(order.status === 'PAID' ? t('stampPaid') : t('stampCancelled'))}</div>
+                      <div class="stamp-sub">${esc(t('stampFoot'))}</div>
+                    </div>
+                  </div>
+                `}
+              `}
+              <div class="barcode"></div>
+              <div class="ticket-foot">${esc(t('ticketFoot'))}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMenu() {
+      return `
+        <div class="paper-card taped">
+          <div class="crinkle-strip">
+            <span class="strip-label">${esc(t('menuStrip'))}</span>
+            <span class="postmark"><span>≈≈≈</span><span class="postmark-box">${esc(t('postmark'))}</span></span>
+          </div>
+          <div class="card-body">
+            <div class="menu-grid">
+              ${state.drinks.map(d => `
+                <div class="menu-item">
+                  <div>
+                    <div class="menu-item-top">
+                      <span class="code-tag">${esc(d.id)}</span>
+                      <span class="kind-tag">${esc(t('kindNames')[d.kind] || d.kind)}</span>
+                    </div>
+                    <h4>${esc(drinkName(d))}</h4>
+                    <div class="drink-hero-desc" style="font-size:13px;">${esc(drinkDesc(d))}</div>
+                  </div>
+                  <div class="price-pair">
+                    <span>${esc(t('sizeM'))}: ${esc(fmtMoney(d.priceMFen))}</span>
+                    <span>${esc(t('sizeL'))}: ${esc(fmtMoney(d.priceLFen))}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="sub-panel">
+              <strong style="display:block; margin-bottom:10px;">${esc(t('toppingsTitle'))}</strong>
+              <div class="row">
+                ${state.toppings.map(tp => `
+                  <span class="staff-pill">${esc(toppingLabel(tp.code))} · +${esc(fmtMoney(tp.priceFen))}</span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCustomers() {
+      return `
+        <div class="paper-card taped">
+          <div class="crinkle-strip">
+            <span class="strip-label">${esc(t('customersStrip'))}</span>
+            <span class="postmark"><span>≈≈≈</span><span class="postmark-box">${esc(t('postmark'))}</span></span>
+          </div>
+          <div class="card-body">
+            <div class="row" style="margin-bottom:16px;">
+              <input type="text" placeholder="${esc(t('namePlaceholder'))}" value="${esc(state.draftCust.name)}"
+                oninput="state.draftCust.name=this.value" style="flex:1; min-width:180px;" />
+              <select onchange="state.draftCust.type=this.value">
+                <option value="STUDENT" ${state.draftCust.type === 'STUDENT' ? 'selected' : ''}>${esc(t('typeNames').STUDENT)}</option>
+                <option value="REGULAR" ${state.draftCust.type === 'REGULAR' ? 'selected' : ''}>${esc(t('typeNames').REGULAR)}</option>
+              </select>
+              <button class="btn-sm solid" onclick="addCustomer()">${esc(t('addCustomer'))}</button>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>${esc(t('colId'))}</th>
+                  <th>${esc(t('colName'))}</th>
+                  <th>${esc(t('colType'))}</th>
+                  <th>${esc(t('colActions'))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.customers.map(c => `
+                  <tr>
+                    <td>#${c.id}</td>
+                    <td><strong>${esc(c.name)}</strong></td>
+                    <td>${esc(t('typeNames')[c.type] || c.type)}</td>
+                    <td>
+                      <div class="row">
+                        <button class="btn-sm" onclick="viewHistory(${c.id}, '${esc(c.name)}')">${esc(t('btnHistory'))}</button>
+                        <button class="btn-sm" onclick="askAi(${c.id})">${esc(t('btnAi'))}</button>
+                        <button class="btn-sm danger" onclick="deleteCustomer(${c.id})">${esc(t('btnDelete'))}</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            ${state.hint ? `
+              <div class="sub-panel">
+                <strong>${esc(t('aiTitle'))} (#${state.hint.customerId})</strong>
+                <p style="margin:8px 0 0; line-height:1.5;">${esc(state.hint.suggestion)}</p>
+              </div>
+            ` : ''}
+
+            ${state.history !== null ? `
+              <div class="sub-panel">
+                <strong>${esc(t('historyTitle'))} · ${esc(state.historyCustomerName)}</strong>
+                ${state.history.length === 0
+                  ? `<p style="margin:8px 0 0; color:var(--ink-muted);">${esc(t('noHistory'))}</p>`
+                  : state.history.map(o => `
+                    <div style="margin-top:8px; font-family:var(--mono); font-size:13px;">
+                      #${o.id} · ${esc(t('statusNames')[o.status] || o.status)} · ${esc(fmtMoney(o.totalFen))} (${esc(t('promoNames')[o.promotion] || o.promotion)})
+                    </div>
+                  `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrders() {
+      return `
+        <div class="paper-card taped">
+          <div class="crinkle-strip">
+            <span class="strip-label">${esc(t('ordersStrip'))}</span>
+            <span class="postmark"><span>≈≈≈</span><span class="postmark-box">${esc(t('postmark'))}</span></span>
+          </div>
+          <div class="card-body">
+            <div class="row" style="margin-bottom:16px;">
+              <select onchange="state.filterStatus=this.value; loadOrders()">
+                <option value="" ${state.filterStatus === '' ? 'selected' : ''}>${esc(t('filterAll'))}</option>
+                <option value="NEW" ${state.filterStatus === 'NEW' ? 'selected' : ''}>${esc(t('statusNames').NEW)}</option>
+                <option value="PAID" ${state.filterStatus === 'PAID' ? 'selected' : ''}>${esc(t('statusNames').PAID)}</option>
+                <option value="CANCELLED" ${state.filterStatus === 'CANCELLED' ? 'selected' : ''}>${esc(t('statusNames').CANCELLED)}</option>
+              </select>
+            </div>
+
+            ${state.orders.length === 0
+              ? `<div class="empty-state">${esc(t('noOrders'))}</div>`
+              : state.orders.map(o => `
+                <div class="sub-panel" style="margin-top:12px;">
+                  <div class="row" style="justify-content:space-between;">
+                    <div>
+                      <strong>#${o.id}</strong> · ${esc(t('customerLabel'))} #${o.customerId}
+                      <span class="status-pill status-${o.status}" style="margin-left:8px;">${esc(t('statusNames')[o.status] || o.status)}</span>
+                    </div>
+                    <div style="font-family:var(--mono); font-weight:700;">
+                      ${esc(fmtMoney(o.totalFen))} (${esc(t('promoNames')[o.promotion] || o.promotion)})
+                    </div>
+                  </div>
+                  ${o.status === 'NEW' ? `
+                    <div class="row" style="margin-top:10px;">
+                      <button class="btn-sm solid" onclick="payOrder(${o.id})">${esc(t('payOrder'))}</button>
+                      <button class="btn-sm danger" onclick="cancelOrder(${o.id})">${esc(t('cancelOrder'))}</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReport() {
+      const avg = state.summary && state.summary.paidOrders > 0
+        ? Math.round(state.summary.revenueFen / state.summary.paidOrders) : 0;
+      return `
+        <div class="paper-card taped">
+          <div class="crinkle-strip">
+            <span class="strip-label">${esc(t('reportStrip'))}</span>
+            <span class="postmark"><span>≈≈≈</span><span class="postmark-box">${esc(t('postmark'))}</span></span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <input type="text" placeholder="${esc(t('ownerUserPlaceholder'))}" value="${esc(state.ownerName)}" oninput="state.ownerName=this.value" />
+              <input type="password" placeholder="${esc(t('ownerPassPlaceholder'))}" value="${esc(state.ownerPass)}" oninput="state.ownerPass=this.value" />
+              <button class="btn-sm solid" onclick="loadReport()">${esc(t('ownerLogin'))}</button>
+              <button class="btn-sm" onclick="toggleLiveSync()">${esc(state.liveSync ? t('liveSyncOn') : t('liveSyncOff'))}</button>
+            </div>
+
+            ${state.summary ? `
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <div class="kpi-label">${esc(t('kpiPaid'))}</div>
+                  <div class="kpi-val">${state.summary.paidOrders}</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">${esc(t('kpiRevenue'))}</div>
+                  <div class="kpi-val">${esc(fmtMoney(state.summary.revenueFen))}</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">${esc(t('kpiAvg'))}</div>
+                  <div class="kpi-val">${esc(fmtMoney(avg))}</div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="sub-panel">
+              <strong style="display:block; margin-bottom:10px;">${esc(t('staffTitle'))}</strong>
+              <div class="row" style="margin-bottom:10px;">
+                <input type="text" placeholder="${esc(t('staffPlaceholder'))}" value="${esc(state.staffDraft)}" oninput="state.staffDraft=this.value" />
+                <button class="btn-sm" onclick="addStaffMember()">${esc(t('addStaff'))}</button>
+              </div>
+              <div class="row">
+                ${state.staff.map((name, i) => `
+                  <span class="staff-pill">
+                    ${esc(name)}
+                    <button style="background:none;border:none;cursor:pointer;color:var(--stamp);font-weight:700;margin-left:6px;" onclick="removeStaffMember(${i})">${esc(t('remove'))}</button>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const views = ['menu', 'customers', 'counter', 'orders', 'report'];
+      const bodyHtml =
+        state.view === 'counter' ? renderCounter() :
+        state.view === 'menu' ? renderMenu() :
+        state.view === 'customers' ? renderCustomers() :
+        state.view === 'orders' ? renderOrders() : renderReport();
+
+      document.getElementById('app').innerHTML = `
+        <header class="topbar">
+          <div class="brand">
+            <svg class="brand-icon" viewBox="0 0 40 42" fill="none" aria-hidden="true">
+              <path d="M23 4 L20 13" stroke="#8b5a3c" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M10 13 H30 L27 36 H13 Z" fill="#ebd2ad" stroke="#4f3524" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M8 13 H32" stroke="#4f3524" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="16" cy="23" r="1.2" fill="#4f3524"/>
+              <circle cx="24" cy="23" r="1.2" fill="#4f3524"/>
+              <path d="M18 25 Q20 27 22 25" stroke="#4f3524" stroke-width="1.2" stroke-linecap="round"/>
+              <circle cx="16" cy="31" r="2" fill="#3e2a1e"/>
+              <circle cx="20.5" cy="32" r="2" fill="#3e2a1e"/>
+              <circle cx="24.5" cy="30.5" r="2" fill="#3e2a1e"/>
+            </svg>
+            <div>
+              <div class="brand-title">${esc(t('brand'))}</div>
+              <div class="brand-sub">${esc(t('brandSub'))}</div>
+            </div>
+          </div>
+
+          <nav class="nav">
+            ${views.map(v => `
+              <button class="nav-btn ${state.view === v ? 'active' : ''}" onclick="setView('${v}')">
+                ${esc(t('nav')[v])}
+                ${state.view === v ? `
+                  <svg class="nav-leaf" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M3 14 C7 10, 10 6, 15 3" stroke="#d57c5b" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M8 8 C6 4, 9 2, 12 4 C12 7, 10 8, 8 8 Z" fill="#e6a68c" stroke="#d57c5b" stroke-width="1"/>
+                  </svg>
+                ` : ''}
+              </button>
+            `).join('')}
+          </nav>
+
+          <div class="top-meta">
+            <button class="lang-btn" onclick="toggleLang()">${esc(t('toggleLang'))}</button>
+            <span class="staff-pill">${esc(t('staffLabel'))}</span>
+            <span class="pos-text">${esc(t('posTag'))}</span>
+          </div>
+        </header>
+
+        ${state.previewMode ? `<div class="banner info"><span>${esc(t('previewNotice'))}</span><button onclick="state.previewMode=false;render()">×</button></div>` : ''}
+        ${state.err ? `<div class="banner err"><span>${esc(state.err)}</span><button onclick="state.err='';render()">×</button></div>` : ''}
+        ${state.ok ? `<div class="banner ok"><span>${esc(t('ok'))}</span><button onclick="state.ok='';render()">×</button></div>` : ''}
+
+        ${bodyHtml}
+      `;
+    }
+
+    render();
+    loadBase(true);
+  </script>
 </body>
 </html>

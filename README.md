@@ -56,11 +56,11 @@ Bonus features completed:
 - Sales report endpoint (`GET /api/report`) protected by HTTP Basic Auth (`ShopSecurityConfig`).
 - AI drink suggestion endpoint (`GET /api/customers/{id}/suggestion`) powered by `DrinkAdvisorService`, with an automatic local fallback when `DEEPSEEK_API_KEY` is unset.
 - Single-port Nginx reverse proxy (`http://localhost:8088`) serving the bilingual EN/ZH frontend and forwarding `/api/*` to Spring Boot.
-- CI workflow committed at `.gitea/workflows/ci.yml`.
+*CI workflows committed at .gitea/workflows/ci.yml and .github/workflows/ci.yml; verified green on GitHub Actions (17/17 tests passing): [https://github.com/Leeking-communist/avengers/actions](https://github.com/Leeking-communist/avengers/actions).
 
 Known limitations:
 
-- Gitee's native CI service (Gitee Go) is a paid add-on and does not execute `.gitea/workflows/ci.yml`, so the repository does not display an automatic Gitee green check badge. The exact same command (`mvn -B test`) was verified locally with 17/17 tests passing.
+- Gitee Go is a paid add-on, so live CI runs are executed on our GitHub mirror using .github/workflows/ci.yml.
 
 - `GET /api/customers/{id}/suggestion` uses a local rule-based fallback when no `DEEPSEEK_API_KEY` is provided in the environment.
 - No customer login or payment gateway is integrated; paying an order changes its status to `PAID` directly in PostgreSQL.
